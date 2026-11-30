@@ -16,13 +16,14 @@ class MinecraftAccount < ApplicationRecord
   def set_skin(skin)
     return unless skin.is_a? Skin
 
-    if skin.minecraft_texture_url?
-      return unless can_set_skin?(skin)
+    # CHANGING SKIN IS BROKEN. No clue why. Don't use this right now ig.
+    # if skin.minecraft_texture_url?
+    #   return unless can_set_skin?(skin)
 
-      response = try_change_skin(minecraft_token, skin.minecraft_texture_url, skin.model)
-    else
+    #   response = try_change_skin(minecraft_token, skin.minecraft_texture_url, skin.model)
+    # else
       response = try_upload_skin(minecraft_token, skin.to_png, skin.model)
-    end
+    # end
 
     raise "Failed to update skin" if !response
 
@@ -76,6 +77,8 @@ class MinecraftAccount < ApplicationRecord
 
     try_change_skin(new_minecraft_token, url, variant, true)
   rescue => error
+    raise error if Rails.env.development?
+
     update(status: :expired)
     false
   end
